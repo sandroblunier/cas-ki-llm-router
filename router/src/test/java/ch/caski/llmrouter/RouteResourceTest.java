@@ -233,6 +233,14 @@ class RouteResourceTest {
     }
 
     @Test
+    void openApiOhneApiKeyMitSchluesselfeld() {
+        given().get("/q/openapi?format=json").then().statusCode(200)
+                .body("components.securitySchemes.apiKey.name", equalTo("X-API-Key"))
+                .body("paths.'/route'.post.security[0].apiKey", notNullValue());
+        given().get("/q/swagger-ui/").then().statusCode(200);
+    }
+
+    @Test
     void leererPrompt400() {
         given().header("X-API-Key", "test-key").contentType(ContentType.JSON).body("{\"prompt\":\"  \"}")
                 .post("/route").then().statusCode(400);

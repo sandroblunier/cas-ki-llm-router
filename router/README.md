@@ -48,6 +48,8 @@ Antwort (gekürzt):
 }
 ```
 
+**Swagger UI** (nur Dev-Modus): http://localhost:8080/q/swagger-ui. Oben rechts «Authorize» wählen, `dev-key` eintragen, dann `POST /route` mit «Try it out» ausführen. Die OpenAPI-Beschreibung liegt unter `/q/openapi`.
+
 `"dryRun": true` führt nur Entscheid 1 aus. `/q/health` ist ohne Schlüssel erreichbar, alle anderen Endpunkte verlangen `X-API-Key` (sonst 401).
 
 ## Konfiguration
@@ -80,7 +82,7 @@ Prompt und JSON-Schema von Entscheid 1: `src/main/resources/prompts/`.
 mvn verify
 ```
 
-42 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
+43 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
 
 ## Testset gegen echte Modelle (T1.2–T1.5, Latenz)
 
