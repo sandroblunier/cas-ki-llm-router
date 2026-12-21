@@ -48,7 +48,7 @@ Antwort (gekürzt):
 }
 ```
 
-**Swagger UI** (nur Dev-Modus): http://localhost:8080/q/swagger-ui. Oben rechts «Authorize» wählen, `dev-key` eintragen, dann `POST /route` mit «Try it out» ausführen. Die OpenAPI-Beschreibung liegt unter `/q/openapi`.
+**Swagger UI**: http://localhost:8080/q/swagger-ui (im Dev-Modus immer, im Docker-Image nur mit `SWAGGER_UI=true`, siehe Docker). Oben rechts «Authorize» wählen, `dev-key` (Dev-Modus) bzw. den Wert von `ROUTER_API_KEYS` (Container) eintragen, dann `POST /route` mit «Try it out» ausführen. Die OpenAPI-Beschreibung liegt unter `/q/openapi`.
 
 `"dryRun": true` führt nur Entscheid 1 aus. `/q/health` ist ohne Schlüssel erreichbar, alle anderen Endpunkte verlangen `X-API-Key` (sonst 401).
 
@@ -102,10 +102,12 @@ cp .env.example .env               # ROUTER_API_KEYS setzen
 docker compose up --build
 ```
 
+Die Swagger UI ist im Compose-Build standardmässig enthalten (`SWAGGER_UI=true`) und läuft dann unter http://localhost:8080/q/swagger-ui. Für die DGX Spark `SWAGGER_UI=false` in `.env` setzen und neu bauen (`docker compose up --build`); der Schalter wirkt nur beim Bauen.
+
 Multi-Arch-Image (T1.10):
 
 ```bash
-docker buildx build --platform linux/amd64,linux/arm64 -t llm-router:0.1.0 .
+docker buildx build --platform linux/amd64,linux/arm64 --build-arg SWAGGER_UI=false -t llm-router:0.1.0 .
 ```
 
 Im Container zeigen alle drei Modelladressen standardmässig auf `http://host.docker.internal:11434` (Ollama auf dem Host). Auf der DGX Spark `OLLAMA_URL` in `.env` auf das dortige Ollama setzen.

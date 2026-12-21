@@ -6,7 +6,12 @@
 # unterscheidet: Schlüssel und die Adresse von Ollama.
 services:
   router:
-    build: .
+    build:
+      context: .
+      args:
+        # Swagger UI unter http://localhost:8080/q/swagger-ui (lokal: true).
+        # Auf der DGX Spark in .env SWAGGER_UI=false setzen.
+        SWAGGER_UI: ${SWAGGER_UI:-true}
     image: llm-router:0.1.0
     ports:
       - "8080:8080"

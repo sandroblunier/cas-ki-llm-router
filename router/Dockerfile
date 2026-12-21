@@ -1,11 +1,14 @@
 # Multi-Stage-Build, läuft für linux/amd64 und linux/arm64:
-#   docker buildx build --platform linux/amd64,linux/arm64 -t llm-router:0.1.0 .
+#   docker buildx build --platform linux/amd64,linux/arm64 --build-arg SWAGGER_UI=false -t llm-router:0.1.0 .
 FROM maven:3.9-eclipse-temurin-25 AS build
+# Swagger UI ins Image aufnehmen (/q/swagger-ui). Für lokale Tests true,
+# für die DGX Spark bzw. den Betrieb false.
+ARG SWAGGER_UI=false
 WORKDIR /src
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
-RUN mvn -B -q package -DskipTests
+RUN mvn -B -q package -DskipTests -Dquarkus.swagger-ui.always-include=${SWAGGER_UI}
 
 FROM eclipse-temurin:25-jre
 WORKDIR /app
