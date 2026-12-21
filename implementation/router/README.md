@@ -1,6 +1,6 @@
 # LLM-Router: Router-Service
 
-Realisierungsschritt 1 (Durchstich ohne Chatbot) gemäss `doc/LLM-Router-Realisierungsplan.docx` und Design v2.
+Realisierungsschritt 1 (Durchstich ohne Chatbot) gemäss `../../doc/LLM-Router-Realisierungsplan.docx` und Design v2.
 
 Der Router nimmt eine Anfrage entgegen, lässt das Entscheidungsmodell kev nur die Datenschutzstufe D0–D3 bestimmen und leitet weiter. kev ist ein System-One-Modell: Es wird über `POST /v1/systemone` mit einer choice-Frage (Optionen D0–D3) aufgerufen und liefert die Wahrscheinlichkeit je Stufe. Die Antwortmodelle laufen über `POST /api/chat`.
 
