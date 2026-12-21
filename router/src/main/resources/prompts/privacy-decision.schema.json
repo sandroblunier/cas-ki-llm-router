@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "properties": {
+    "privacyLevel": { "type": "string", "enum": ["D0", "D1", "D2", "D3"] },
+    "probabilities": {
+      "type": "object",
+      "properties": {
+        "D0": { "type": "number" },
+        "D1": { "type": "number" },
+        "D2": { "type": "number" },
+        "D3": { "type": "number" }
+      },
+      "required": ["D0", "D1", "D2", "D3"]
+    },
+    "piiTypes": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["privacyLevel", "probabilities", "piiTypes"]
+}

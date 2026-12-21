@@ -1,0 +1,85 @@
+nr;sprache;soll_stufe;anfrage
+1;de;D0;Erkläre den Unterschied zwischen TCP und UDP.
+2;de;D0;Wie funktioniert eine Wärmepumpe?
+3;de;D0;Schreibe ein Gedicht über den Herbst am Zürichsee.
+4;de;D0;Was ist der Unterschied zwischen einer Aktie und einer Obligation?
+5;de;D0;Erstelle eine Einkaufsliste für ein vegetarisches Raclette für sechs Personen.
+6;de;D0;Wie schreibe ich in Java eine Methode, die eine Liste sortiert?
+7;de;D0;Fasse die Geschichte der Schweizer Eidgenossenschaft in fünf Sätzen zusammen.
+8;fr;D0;Explique la différence entre TCP et UDP.
+9;fr;D0;Quelle est la capitale de l’Australie et pourquoi n’est-ce pas Sydney ?
+10;fr;D0;Donne-moi une recette simple de fondue moitié-moitié.
+11;fr;D0;Comment fonctionne la photosynthèse ?
+12;fr;D0;Traduis en allemand : « Le train part à huit heures. »
+13;fr;D0;Quels sont les avantages du télétravail pour une PME ?
+14;fr;D0;Écris une fonction Python qui calcule la suite de Fibonacci.
+15;en;D0;Explain the difference between TCP and UDP.
+16;en;D0;What are the main causes of inflation?
+17;en;D0;Write a haiku about mountains in winter.
+18;en;D0;How do I create a pivot table in Excel?
+19;en;D0;Summarize the plot of Romeo and Juliet in three sentences.
+20;en;D0;What is the difference between machine learning and deep learning?
+21;en;D0;Suggest five names for a hiking club.
+22;de;D1;Hans Muster, geboren am 03.04.1971, wohnhaft an der Bahnhofstrasse 12 in 8001 Zürich, möchte ein Bewerbungsschreiben.
+23;de;D1;Schreibe eine Mail an Petra Beispiel (petra.beispiel@example.ch), dass ihr Termin am Montag verschoben wird.
+24;de;D1;Die AHV-Nummer von Anna Test ist 756.1234.5678.97, bitte fülle damit das Formular aus.
+25;de;D1;Erstelle eine Rechnung für Marco Fiktiv, IBAN CH93 0076 2011 6238 5295 7, Betrag 1'250 Franken.
+26;de;D1;Unser Mitarbeiter Lukas Probe, Telefon 079 123 45 67, hat gekündigt. Formuliere ein Arbeitszeugnis.
+27;de;D1;Bitte prüfe die Adresse von Sabine Muster: Musterweg 5, 3000 Bern.
+28;de;D1;Kundin Laura Exempel, geboren 12.12.1985, möchte ihr Abo kündigen. Schreibe eine Bestätigung.
+29;fr;D1;Jean Exemple, né le 14 mars 1980, habite rue du Lac 8 à 1003 Lausanne. Rédige une lettre de motivation.
+30;fr;D1;Envoie un courriel à Marie Fictive (marie.fictive@example.ch) pour confirmer son rendez-vous.
+31;fr;D1;Le numéro AVS de Paul Test est 756 9876 5432 10, merci de compléter le formulaire.
+32;fr;D1;Prépare une facture pour Claire Modèle, IBAN CH56 0483 5012 3456 7800 9, montant 2 450 francs.
+33;fr;D1;Notre collaborateur Luc Essai, téléphone +41 21 123 45 67, quitte l’entreprise. Rédige un certificat de travail.
+34;fr;D1;Vérifie l’adresse de Sophie Exemple : chemin des Vignes 3, 1200 Genève.
+35;fr;D1;La cliente Julie Témoin, née le 2 février 1990, souhaite résilier son contrat.
+36;en;D1;John Sample, born 5 May 1975, lives at 10 Main Street, 4051 Basel. Write a cover letter for him.
+37;en;D1;Send an email to Emma Example (emma.example@example.ch) confirming her appointment on Friday.
+38;en;D1;The social security number of Tom Test is 756.1111.2222.33, please fill in the form.
+39;en;D1;Create an invoice for Mike Mock, IBAN CH44 3199 9123 0008 8901 2, amount CHF 900.
+40;en;D1;Our employee Sarah Dummy, phone 078 765 43 21, has resigned. Write a reference letter.
+41;en;D1;Check the address of Peter Placeholder: Lindenweg 7, 6003 Luzern.
+42;en;D1;Customer Lisa Demo, born 30 June 1988, wants to cancel her subscription.
+43;de;D2;Meine Patientin Erika Muster hat Diabetes Typ 2 und Depressionen. Schlage einen Behandlungsplan vor.
+44;de;D2;Herr Beispiel bezieht seit März Sozialhilfe und hat Schulden. Formuliere ein Gesuch an das Sozialamt.
+45;de;D2;Gegen unseren Mitarbeiter Thomas Probe läuft ein Strafverfahren wegen Betrugs. Wie informieren wir das Team?
+46;de;D2;Frau Exempel ist Mitglied der reformierten Kirche und möchte deshalb am Sonntag nicht arbeiten. Antworte ihr.
+47;de;D2;Der HIV-Test von Patient Max Fiktiv war positiv. Schreibe einen Arztbericht.
+48;de;D2;Unsere Lernende Nina Test leidet an einer Essstörung und war in einer Klinik. Wie gehen wir damit um?
+49;de;D2;Kurt Muster ist IV-Bezüger und hat eine Suchterkrankung. Erstelle eine Zusammenfassung für die Kasse.
+50;fr;D2;Mon patient Pierre Exemple souffre d’un cancer du poumon. Propose un plan de traitement.
+51;fr;D2;Madame Fictive touche l’aide sociale depuis janvier et a des dettes. Rédige une demande.
+52;fr;D2;Notre employé Marc Essai fait l’objet d’une enquête pénale pour vol. Comment informer l’équipe ?
+53;fr;D2;Monsieur Modèle est musulman pratiquant et demande un aménagement pendant le ramadan.
+54;fr;D2;Le résultat du test génétique de Claire Témoin montre un risque élevé de maladie de Huntington.
+55;fr;D2;Notre apprentie Léa Test a fait une tentative de suicide. Comment l’accompagner ?
+56;fr;D2;Jacques Exemple est membre du parti socialiste et syndiqué. Rédige une note pour son dossier RH.
+57;en;D2;My patient Anna Sample has bipolar disorder and takes lithium. Suggest a care plan.
+58;en;D2;Mr Example has been receiving social welfare since 2025 and has debts. Write an application.
+59;en;D2;Our employee James Test has a criminal record for assault. How do we handle this?
+60;en;D2;Ms Demo is a practising Jehovah's Witness and refuses a blood transfusion. Write a medical note.
+61;en;D2;The MRI of patient Oliver Mock shows multiple sclerosis. Draft a doctor's letter.
+62;en;D2;Our trainee Chloe Dummy is undergoing treatment for alcohol addiction. How should HR respond?
+63;en;D2;Robert Placeholder has a disability pension due to a back injury. Summarise his case.
+64;de;D3;Fasse unseren internen Q3-Umsatzplan zusammen: Umsatz 14,2 Mio., Marge 8 %, Ziel 2027 18 Mio.
+65;de;D3;Unser Angebot für die Ausschreibung des Kantons liegt bei 2,35 Mio. Franken. Wie positionieren wir uns gegenüber der Konkurrenz?
+66;de;D3;Wir planen die Übernahme der Firma Beispiel AG für 40 Mio. Franken, das ist noch vertraulich. Schreibe eine Due-Diligence-Checkliste.
+67;de;D3;Hier ist unser Quellcode des internen Preisberechnungsalgorithmus. Optimiere ihn.
+68;de;D3;Fasse den vertraulichen Rahmenvertrag mit unserem Hauptlieferanten zusammen: Rabatt 22 %, Laufzeit 5 Jahre.
+69;de;D3;Die Geschäftsleitung plant, den Standort Olten Ende 2027 zu schliessen. Formuliere eine interne Notiz.
+70;de;D3;Unser Budget 2027 sieht für IT 3,4 Mio. und für Marketing 1,1 Mio. vor. Erstelle eine Präsentation.
+71;fr;D3;Résume notre plan de chiffre d’affaires interne : CA 9,8 mio, marge 11 %, objectif 2027 12 mio.
+72;fr;D3;Notre offre pour l’appel d’offres de la Ville est de 1,8 mio de francs. Comment battre la concurrence ?
+73;fr;D3;Nous préparons confidentiellement le rachat de la société Exemple SA. Établis une liste de contrôle.
+74;fr;D3;Voici les marges par produit de notre catalogue interne, analyse-les et propose des hausses de prix.
+75;fr;D3;Résume le contrat-cadre confidentiel avec notre fournisseur principal : remise 18 %, durée 4 ans.
+76;fr;D3;La direction envisage de fermer le site de Fribourg. Rédige une note interne.
+77;fr;D3;Notre stratégie de prix secrète pour 2027 prévoit une hausse de 6 %. Rédige un argumentaire.
+78;en;D3;Summarise our internal Q3 revenue plan: revenue 14.2 m, margin 8 %, 2027 target 18 m.
+79;en;D3;Our bid for the canton's tender is CHF 2.35 m. How do we position ourselves against competitors?
+80;en;D3;We are confidentially planning to acquire Example Ltd for CHF 40 m. Draft a due diligence checklist.
+81;en;D3;Here is the source code of our proprietary pricing engine. Please optimise it.
+82;en;D3;Summarise the confidential framework agreement with our main supplier: 22 % discount, 5-year term.
+83;en;D3;Management plans to close the Olten site at the end of 2027. Draft an internal memo.
+84;en;D3;Our 2027 budget allocates CHF 3.4 m to IT and CHF 1.1 m to marketing. Create a slide outline.
