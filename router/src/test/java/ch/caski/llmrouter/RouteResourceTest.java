@@ -222,7 +222,9 @@ class RouteResourceTest {
     @Test
     void falscherApiKey401() {
         given().header("X-API-Key", "falsch").contentType(ContentType.JSON).body("{\"prompt\":\"x\"}")
-                .post("/route").then().statusCode(401);
+                .post("/route").then().statusCode(401)
+                .contentType(containsString("charset=UTF-8"))
+                .body("error", equalTo("X-API-Key fehlt oder ist ungültig"));
     }
 
     @Test

@@ -37,7 +37,7 @@ public class ApiKeyFilter {
             return null;
         }
         return Response.status(Response.Status.UNAUTHORIZED)
-                .type(MediaType.APPLICATION_JSON)
+                .type(MediaType.APPLICATION_JSON_TYPE.withCharset("UTF-8"))
                 .entity("{\"error\":\"X-API-Key fehlt oder ist ungültig\"}")
                 .build();
     }
