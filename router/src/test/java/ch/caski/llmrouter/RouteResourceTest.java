@@ -123,6 +123,16 @@ class RouteResourceTest {
     }
 
     @Test
+    void t1_6_fehlermeldungVonOllamaErscheintImDetail() {
+        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(aResponse().withStatus(400)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"error\":\"\\\"kev\\\" does not support chat\"}")));
+        assertFehlerLokal()
+                .body("reasons.detail", containsString("HTTP 400"))
+                .body("reasons.detail", containsString("does not support chat"));
+    }
+
+    @Test
     void t1_6_entscheidungsmodellTimeout() {
         wm.stubFor(post(urlEqualTo(DECISION)).willReturn(ollama("kev", decisionJson("D0", 1, 0, 0, 0, "[]"))
                 .withFixedDelay(2500)));

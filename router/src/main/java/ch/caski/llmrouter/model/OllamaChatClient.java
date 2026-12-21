@@ -3,7 +3,9 @@ package ch.caski.llmrouter.model;
 import ch.caski.llmrouter.config.RouterConfig.ModelEndpoint;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import jakarta.ws.rs.client.ClientRequestFilter;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.Response;
 
 import java.util.List;
 import java.util.Map;
@@ -54,6 +56,9 @@ public class OllamaChatClient {
         OllamaDtos.ChatResponse response;
         try {
             response = api.chat(request);
+        } catch (WebApplicationException e) {
+            throw new ModelCallException(name + " lehnt die Anfrage ab: HTTP "
+                    + e.getResponse().getStatus() + errorBody(e.getResponse()), e);
         } catch (RuntimeException e) {
             throw new ModelCallException(name + " nicht verfügbar: " + rootMessage(e), e);
         }
@@ -62,6 +67,20 @@ public class OllamaChatClient {
             throw new ModelCallException(name + " lieferte eine leere Antwort");
         }
         return response.message().content();
+    }
+
+    /** Fehlermeldung von Ollama ({"error":"..."}), gekürzt; enthält keinen Anfragetext. */
+    private static String errorBody(Response response) {
+        try {
+            String body = response.readEntity(String.class);
+            if (body == null || body.isBlank()) {
+                return "";
+            }
+            body = body.strip().replaceAll("\\s+", " ");
+            return " " + (body.length() > 300 ? body.substring(0, 300) + "…" : body);
+        } catch (RuntimeException ignored) {
+            return "";
+        }
     }
 
     private static String rootMessage(Throwable t) {

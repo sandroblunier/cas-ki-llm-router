@@ -82,7 +82,7 @@ Prompt und JSON-Schema von Entscheid 1: `src/main/resources/prompts/`.
 mvn verify
 ```
 
-43 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
+44 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
 
 ## Testset gegen echte Modelle (T1.2–T1.5, Latenz)
 
