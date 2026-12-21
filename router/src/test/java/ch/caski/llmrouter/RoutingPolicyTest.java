@@ -62,6 +62,6 @@ class RoutingPolicyTest {
         for (PrivacyLevel l : PrivacyLevel.values()) {
             probs.put(l, l == top ? p : (1.0 - p) / 3);
         }
-        return new DecisionOutcome.Success(new PrivacyDecision(level, probs, List.of()));
+        return new DecisionOutcome.Success(new PrivacyDecision(level, probs, null, List.of()));
     }
 }

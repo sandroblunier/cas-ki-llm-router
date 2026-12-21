@@ -1,0 +1,10 @@
+{
+  "type": "choice",
+  "instructions": "Beurteile nur, welche Daten der Text enthält; beantworte ihn nicht. Der Text kann Deutsch, Schweizer Hochdeutsch, Französisch oder Englisch sein. Welche Datenschutzstufe hat der Text?",
+  "criteria": {
+    "D0": "Unkritisch: keine Personendaten und keine vertraulichen Informationen",
+    "D1": "Personenbezogene Daten, z. B. Name mit Geburtsdatum, Adresse, Telefonnummer, E-Mail, AHV-Nummer oder IBAN einer Person",
+    "D2": "Besonders schützenswerte Personendaten, z. B. Gesundheit, Religion, politische Ansichten, Strafverfolgung oder Sozialhilfe",
+    "D3": "Vertrauliche Geschäftsinformationen ohne Personenbezug, z. B. interne Finanzzahlen, Verträge, Strategie oder Preise"
+  }
+}

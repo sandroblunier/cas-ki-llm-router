@@ -3,7 +3,7 @@ package ch.caski.llmrouter.routing;
 import ch.caski.llmrouter.config.RouterConfig;
 import ch.caski.llmrouter.model.ModelCallException;
 import ch.caski.llmrouter.model.OllamaChatClient;
-import ch.caski.llmrouter.model.OllamaDtos.Message;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,37 +14,34 @@ import org.jboss.logging.Logger;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Map;
 
 /**
- * Entscheid 1: fragt das Entscheidungsmodell ausschliesslich nach der
- * Datenschutzstufe D0–D3 (Design v2, Abschnitt 5.4). Strukturierte Ausgabe über
- * das format-Feld von Ollama mit JSON-Schema, Temperatur 0.
+ * Entscheid 1: fragt das Entscheidungsmodell (System One, z. B. kev) mit genau
+ * einer choice-Frage nach der Datenschutzstufe D0–D3 (Design v2, Abschnitt 5.4).
+ * Die Wahrscheinlichkeiten je Stufe liefert das Modell direkt.
+ *
+ * Die Frage steht in {@code prompts/privacy-decision.question.json}.
  */
 @ApplicationScoped
 public class PrivacyClassifier {
+
+    /** Name der Frage im System-One-Aufruf. */
+    public static final String QUESTION = "privacy_level";
 
     private static final Logger LOG = Logger.getLogger(PrivacyClassifier.class);
 
     private final OllamaChatClient decisionModel;
     private final PrivacyDecisionParser parser;
-    private final String systemPrompt;
-    private final JsonNode schema;
+    private final Map<String, Object> questions;
 
     @Inject
     public PrivacyClassifier(@Named("decision") OllamaChatClient decisionModel,
                              ObjectMapper mapper,
                              RouterConfig config) {
         this.decisionModel = decisionModel;
-        this.parser = new PrivacyDecisionParser(mapper, config.privacy().probabilitySumTolerance());
-        this.systemPrompt = resource("prompts/privacy-decision.txt");
-        try {
-            this.schema = mapper.readTree(resource("prompts/privacy-decision.schema.json"));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        this.parser = new PrivacyDecisionParser(config.privacy().probabilitySumTolerance());
+        this.questions = Map.of(QUESTION, loadQuestion(mapper));
     }
 
     public String modelName() {
@@ -53,11 +50,8 @@ public class PrivacyClassifier {
 
     public DecisionOutcome classify(String prompt) {
         try {
-            String raw = decisionModel.chat(
-                    List.of(new Message("system", systemPrompt), new Message("user", prompt)),
-                    schema,
-                    Map.of("temperature", 0));
-            return new DecisionOutcome.Success(parser.parse(raw));
+            JsonNode answers = decisionModel.systemOne(prompt, questions);
+            return new DecisionOutcome.Success(parser.parse(answers.get(QUESTION)));
         } catch (ModelCallException e) {
             LOG.warnf("Entscheid 1 fehlgeschlagen: %s", e.getMessage());
             return new DecisionOutcome.Failure(e.getMessage());
@@ -70,12 +64,14 @@ public class PrivacyClassifier {
         }
     }
 
-    private static String resource(String path) {
+    private static Map<String, Object> loadQuestion(ObjectMapper mapper) {
+        String path = "prompts/privacy-decision.question.json";
         try (InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream(path)) {
             if (in == null) {
                 throw new IllegalStateException("Ressource fehlt: " + path);
             }
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return mapper.readValue(in, new TypeReference<Map<String, Object>>() {
+            });
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

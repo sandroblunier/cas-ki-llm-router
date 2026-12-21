@@ -7,12 +7,16 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 
+import com.fasterxml.jackson.databind.JsonNode;
+
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 
 /**
- * Schlanker Modelladapter für eine Ollama-kompatible Chat-API. Eine Instanz pro
+ * Schlanker Modelladapter für die Ollama-API (Chat und System One). Eine Instanz pro
  * konfiguriertem Modell (Entscheidungs-, lokales und Cloud-Modell).
  *
  * Bewusst ohne LLM-Framework: Der Router kontrolliert jeden Aufruf selbst
@@ -43,30 +47,44 @@ public class OllamaChatClient {
 
     /** Einfache Anfrage ohne Verlauf (Grundsatz 6: kein Verlauf). */
     public String chat(String userPrompt) {
-        return chat(List.of(new OllamaDtos.Message("user", userPrompt)), null, null);
+        OllamaDtos.ChatRequest request = new OllamaDtos.ChatRequest(
+                endpoint.model(), List.of(new OllamaDtos.Message("user", userPrompt)), false, null, null);
+        OllamaDtos.ChatResponse response = call(() -> api.chat(request));
+        if (response == null || response.message() == null
+                || response.message().content() == null || response.message().content().isBlank()) {
+            throw new ModelCallException(name + " lieferte eine leere Antwort");
+        }
+        return response.message().content();
     }
 
     /**
-     * Allgemeiner Aufruf. {@code format} kann "json" oder ein JSON-Schema sein
-     * (strukturierte Ausgabe von Ollama).
+     * Aufruf eines System-One-Entscheidungsmodells (POST /v1/systemone).
+     *
+     * @param state     der zu beurteilende Text
+     * @param questions Fragen, nach Name geordnet (choice, noul oder score)
+     * @return das Objekt {@code answers} der Antwort
      */
-    public String chat(List<OllamaDtos.Message> messages, Object format, Map<String, Object> options) {
-        OllamaDtos.ChatRequest request = new OllamaDtos.ChatRequest(
-                endpoint.model(), messages, false, format, options);
-        OllamaDtos.ChatResponse response;
+    public JsonNode systemOne(String state, Map<String, Object> questions) {
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("model", endpoint.model());
+        request.put("state", state);
+        request.put("questions", questions);
+        JsonNode response = call(() -> api.systemOne(request));
+        if (response == null || !response.path("answers").isObject()) {
+            throw new ModelCallException(name + " lieferte keine Antworten (answers fehlt)");
+        }
+        return response.get("answers");
+    }
+
+    private <T> T call(Supplier<T> call) {
         try {
-            response = api.chat(request);
+            return call.get();
         } catch (WebApplicationException e) {
             throw new ModelCallException(name + " lehnt die Anfrage ab: HTTP "
                     + e.getResponse().getStatus() + errorBody(e.getResponse()), e);
         } catch (RuntimeException e) {
             throw new ModelCallException(name + " nicht verfügbar: " + rootMessage(e), e);
         }
-        if (response == null || response.message() == null
-                || response.message().content() == null || response.message().content().isBlank()) {
-            throw new ModelCallException(name + " lieferte eine leere Antwort");
-        }
-        return response.message().content();
     }
 
     /** Fehlermeldung von Ollama ({"error":"..."}), gekürzt; enthält keinen Anfragetext. */

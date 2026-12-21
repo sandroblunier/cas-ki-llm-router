@@ -32,6 +32,7 @@ public record RouteResponse(String id,
     public record Reasons(Reason reason,
                           String detail,
                           Double cloudProbability,
+                          Double privacyConfidence,
                           List<String> piiTypes,
                           Map<PrivacyLevel, Double> privacyProbabilities) {
     }

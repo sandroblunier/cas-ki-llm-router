@@ -101,6 +101,7 @@ public class RouterService {
                 reason,
                 detail,
                 d == null ? null : d.probability(PrivacyLevel.D0),
+                d == null ? null : d.confidence(),
                 d == null ? null : d.piiTypes(),
                 d == null ? null : d.probabilities());
         return new RouteResponse(id, status, d == null ? null : d.level(), target, model, reasons, answer, timings);

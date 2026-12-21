@@ -1,41 +1,34 @@
 package ch.caski.llmrouter.routing;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Liest und validiert die JSON-Ausgabe von Entscheid 1. Jede Abweichung vom
- * erwarteten Format gilt als ungültige Ausgabe und führt zur lokalen Route.
+ * Liest und validiert die Antwort auf die choice-Frage von Entscheid 1
+ * (System One, {@code answers.<frage>}). Jede Abweichung vom erwarteten Format
+ * gilt als ungültige Ausgabe und führt zur lokalen Route.
  */
 public class PrivacyDecisionParser {
 
-    private final ObjectMapper mapper;
     private final double sumTolerance;
 
-    public PrivacyDecisionParser(ObjectMapper mapper, double sumTolerance) {
-        this.mapper = mapper;
+    public PrivacyDecisionParser(double sumTolerance) {
         this.sumTolerance = sumTolerance;
     }
 
-    public PrivacyDecision parse(String raw) {
-        JsonNode root;
-        try {
-            root = mapper.readTree(stripCodeFence(raw));
-        } catch (Exception e) {
-            throw new InvalidDecisionException("Ausgabe ist kein gültiges JSON");
+    public PrivacyDecision parse(JsonNode answer) {
+        if (answer == null || !answer.isObject()) {
+            throw new InvalidDecisionException("Antwort auf die Datenschutzfrage fehlt");
         }
-        if (root == null || !root.isObject()) {
-            throw new InvalidDecisionException("Ausgabe ist kein JSON-Objekt");
+        if (!"choice".equals(answer.path("type").asText())) {
+            throw new InvalidDecisionException("Antwort ist nicht vom Typ choice");
         }
+        PrivacyLevel level = parseLevel(answer.path("choice"));
 
-        PrivacyLevel level = parseLevel(root.path("privacyLevel"));
-
-        JsonNode probsNode = root.path("probabilities");
+        JsonNode probsNode = answer.path("probabilities");
         if (!probsNode.isObject()) {
             throw new InvalidDecisionException("Feld probabilities fehlt");
         }
@@ -64,46 +57,25 @@ public class PrivacyDecisionParser {
             }
         }
         if (probs.get(level) < probs.get(argmax)) {
-            throw new InvalidDecisionException("privacyLevel " + level
+            throw new InvalidDecisionException("choice " + level
                     + " widerspricht den Wahrscheinlichkeiten (höchste: " + argmax + ")");
         }
 
-        List<String> pii = new ArrayList<>();
-        JsonNode piiNode = root.path("piiTypes");
-        if (piiNode.isArray()) {
-            piiNode.forEach(n -> {
-                if (n.isTextual() && !n.asText().isBlank()) {
-                    pii.add(n.asText());
-                }
-            });
-        } else if (!piiNode.isMissingNode() && !piiNode.isNull()) {
-            throw new InvalidDecisionException("Feld piiTypes ist keine Liste");
-        }
+        JsonNode c = answer.path("confidence");
+        Double confidence = c.isNumber() ? c.doubleValue() : null;
 
-        return new PrivacyDecision(level, probs, List.copyOf(pii));
+        // PII-Arten liefert die choice-Frage nicht; folgt bei Bedarf als eigene noul-Fragen.
+        return new PrivacyDecision(level, probs, confidence, List.of());
     }
 
     private static PrivacyLevel parseLevel(JsonNode node) {
         if (!node.isTextual()) {
-            throw new InvalidDecisionException("Feld privacyLevel fehlt");
+            throw new InvalidDecisionException("Feld choice fehlt");
         }
         try {
             return PrivacyLevel.valueOf(node.asText().trim().toUpperCase());
         } catch (IllegalArgumentException e) {
             throw new InvalidDecisionException("Unbekannte Datenschutzstufe: " + node.asText());
         }
-    }
-
-    /** Manche Modelle setzen JSON trotz format-Vorgabe in einen Markdown-Codeblock. */
-    static String stripCodeFence(String raw) {
-        String s = raw.strip();
-        if (s.startsWith("```")) {
-            int firstNl = s.indexOf('\n');
-            int lastFence = s.lastIndexOf("```");
-            if (firstNl > 0 && lastFence > firstNl) {
-                return s.substring(firstNl + 1, lastFence).strip();
-            }
-        }
-        return s;
     }
 }

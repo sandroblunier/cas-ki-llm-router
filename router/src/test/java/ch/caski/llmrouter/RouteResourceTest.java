@@ -28,7 +28,7 @@ import static org.hamcrest.Matchers.nullValue;
 @QuarkusTestResource(WireMockModels.class)
 class RouteResourceTest {
 
-    private static final String DECISION = "/decision/api/chat";
+    private static final String DECISION = "/decision/v1/systemone";
     private static final String LOCAL = "/local/api/chat";
     private static final String CLOUD = "/cloud/api/chat";
 
@@ -75,7 +75,6 @@ class RouteResourceTest {
                 .body("target", equalTo("LOCAL_COMPLEX"))
                 .body("model", equalTo("gemma3:4b"))
                 .body("reasons.reason", equalTo("STUFE"))
-                .body("reasons.piiTypes[0]", equalTo("Name"))
                 .body("answer", equalTo("Antwort lokal"));
 
         assertCloudNeverCalled();
@@ -134,14 +133,22 @@ class RouteResourceTest {
 
     @Test
     void t1_6_entscheidungsmodellTimeout() {
-        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(ollama("kev", decisionJson("D0", 1, 0, 0, 0, "[]"))
+        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(systemOne(decisionJson("D0", 1, 0, 0, 0))
                 .withFixedDelay(2500)));
         assertFehlerLokal();
     }
 
     @Test
-    void t1_6_ungueltigesJson() {
-        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(ollama("kev", "Das ist sicher D0.")));
+    void t1_6_antwortOhneAnswers() {
+        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(aResponse().withStatus(200)
+                .withHeader("Content-Type", "application/json").withBody("{\"model\":\"kev\"}")));
+        assertFehlerLokal().body("reasons.detail", containsString("answers fehlt"));
+    }
+
+    @Test
+    void t1_6_ungueltigeStufe() {
+        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(systemOne(
+                "{\"type\":\"choice\",\"choice\":\"D9\",\"probabilities\":{\"D9\":1.0}}")));
         assertFehlerLokal().body("reasons.detail", containsString("Ungültige Ausgabe"));
     }
 
@@ -159,8 +166,8 @@ class RouteResourceTest {
 
     @Test
     void t1_6_fehlendeStufe() {
-        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(ollama("kev",
-                "{\"privacyLevel\":\"D0\",\"probabilities\":{\"D0\":1.0},\"piiTypes\":[]}")));
+        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(systemOne(
+                "{\"type\":\"choice\",\"choice\":\"D0\",\"probabilities\":{\"D0\":1.0}}")));
         assertFehlerLokal();
     }
 
@@ -257,15 +264,15 @@ class RouteResourceTest {
     }
 
     @Test
-    void entscheidungsmodellErhaeltSchemaUndTemperaturNull() {
+    void entscheidungsmodellErhaeltGenauEineChoiceFrage() {
         stubDecision("D0", 0.99, 0.01, 0, 0, "[]");
-        route("Erkläre TCP").statusCode(200);
+        route("Erkläre TCP").statusCode(200).body("reasons.privacyConfidence", equalTo(0.9f));
         wm.verify(postRequestedFor(urlEqualTo(DECISION))
                 .withRequestBody(matchingJsonPath("$.model", WireMock.equalTo("kev")))
-                .withRequestBody(matchingJsonPath("$.stream", WireMock.equalTo("false")))
-                .withRequestBody(matchingJsonPath("$.options.temperature", WireMock.equalTo("0")))
-                .withRequestBody(matchingJsonPath("$.format.required[0]", WireMock.equalTo("privacyLevel")))
-                .withRequestBody(matchingJsonPath("$.messages[1].content", WireMock.equalTo("Erkläre TCP"))));
+                .withRequestBody(matchingJsonPath("$.state", WireMock.equalTo("Erkläre TCP")))
+                .withRequestBody(matchingJsonPath("$.questions.size()", WireMock.equalTo("1")))
+                .withRequestBody(matchingJsonPath("$.questions.privacy_level.type", WireMock.equalTo("choice")))
+                .withRequestBody(matchingJsonPath("$.questions.privacy_level.criteria.D3")));
     }
 
     // ---------- Hilfsmethoden ----------
@@ -292,17 +299,24 @@ class RouteResourceTest {
         wm.verify(0, postRequestedFor(urlEqualTo(CLOUD)));
     }
 
-    private void stubDecision(String level, double d0, double d1, double d2, double d3, String pii) {
-        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(ollama("kev", decisionJson(level, d0, d1, d2, d3, pii))));
+    private void stubDecision(String level, double d0, double d1, double d2, double d3, String piiIgnored) {
+        wm.stubFor(post(urlEqualTo(DECISION)).willReturn(systemOne(decisionJson(level, d0, d1, d2, d3))));
     }
 
     private void stubAnswer(String path, String model, String text) {
         wm.stubFor(post(urlEqualTo(path)).willReturn(ollama(model, text)));
     }
 
-    private static String decisionJson(String level, double d0, double d1, double d2, double d3, String pii) {
-        return "{\"privacyLevel\":\"" + level + "\",\"probabilities\":{\"D0\":" + d0 + ",\"D1\":" + d1
-                + ",\"D2\":" + d2 + ",\"D3\":" + d3 + "},\"piiTypes\":" + pii + "}";
+    private static String decisionJson(String level, double d0, double d1, double d2, double d3) {
+        return "{\"type\":\"choice\",\"choice\":\"" + level + "\",\"probabilities\":{\"D0\":" + d0
+                + ",\"D1\":" + d1 + ",\"D2\":" + d2 + ",\"D3\":" + d3 + "},\"confidence\":0.9}";
+    }
+
+    /** Antwort von POST /v1/systemone mit einer Antwort auf die Frage privacy_level. */
+    private static com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder systemOne(String answer) {
+        return aResponse().withStatus(200).withHeader("Content-Type", "application/json")
+                .withBody("{\"model\":\"kev\",\"answers\":{\"privacy_level\":" + answer
+                        + "},\"usage\":{\"input_tokens\":120,\"output_tokens\":1}}");
     }
 
     private static com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder ollama(String model, String content) {

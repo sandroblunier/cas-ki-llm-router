@@ -2,7 +2,7 @@
 
 Realisierungsschritt 1 (Durchstich ohne Chatbot) gemäss `doc/LLM-Router-Realisierungsplan.docx` und Design v2.
 
-Der Router nimmt eine Anfrage entgegen, lässt das Entscheidungsmodell (kev) nur die Datenschutzstufe D0–D3 bestimmen und leitet weiter:
+Der Router nimmt eine Anfrage entgegen, lässt das Entscheidungsmodell kev nur die Datenschutzstufe D0–D3 bestimmen und leitet weiter. kev ist ein System-One-Modell: Es wird über `POST /v1/systemone` mit einer choice-Frage (Optionen D0–D3) aufgerufen und liefert die Wahrscheinlichkeit je Stufe. Die Antwortmodelle laufen über `POST /api/chat`.
 
 | Ergebnis von Entscheid 1 | Ziel | Grund |
 |---|---|---|
@@ -18,7 +18,7 @@ Noch nicht enthalten: Normalisierung, Veto, Anhänge, Datenbank (Schritt 2); Kom
 ## Voraussetzungen
 
 - Java 25 und Maven 3.9 (oder nur Docker)
-- Ollama mit `kev` und `gemma3:4b` (`ollama pull gemma3:4b`)
+- Ollama mit System-One-Unterstützung (im Prototyp 0.40.6), `kev` und `gemma3:4b` (`ollama pull gemma3:4b`)
 - Ollama-Daemon bei ollama.com angemeldet (`ollama signin`), damit `gemma4:31b-cloud` lokal aufrufbar ist
 
 ## Lokal starten (Dev-Modus)
@@ -41,7 +41,7 @@ Antwort (gekürzt):
   "privacyLevel": "D0",
   "target": "CLOUD",
   "model": "gemma4:31b-cloud",
-  "reasons": { "reason": "D0_CLOUD", "cloudProbability": 0.98, "piiTypes": [],
+  "reasons": { "reason": "D0_CLOUD", "cloudProbability": 0.98, "privacyConfidence": 0.89, "piiTypes": [],
                "privacyProbabilities": { "D0": 0.98, "D1": 0.01, "D2": 0.005, "D3": 0.005 } },
   "answer": "…",
   "timings": { "decisionMs": 840, "answerMs": 3100, "totalMs": 3950 }
@@ -74,7 +74,7 @@ Umgebungsvariablen wirken wie `.env` (`router.local.model` → `ROUTER_LOCAL_MOD
 
 Das Cloud-Modell läuft standardmässig über den lokalen, bei ollama.com angemeldeten Ollama-Daemon; dafür braucht es keinen API-Key. Läuft der Router auf einem Host ohne angemeldeten Daemon, in `config/application.properties` `router.cloud.base-url=https://ollama.com` und `router.cloud.model=gemma4:31b` setzen und `OLLAMA_API_KEY` in `.env` eintragen.
 
-Prompt und JSON-Schema von Entscheid 1: `src/main/resources/prompts/`.
+Die Frage von Entscheid 1 (Anweisung und Beschreibung der Stufen D0–D3) steht in `src/main/resources/prompts/privacy-decision.question.json`. Die Schwelle gilt für P(D0), nicht für die `confidence` von System One (Entropiemass, nicht kalibriert); diese wird nur als `privacyConfidence` ausgegeben. PII-Arten liefert die choice-Frage nicht, `piiTypes` bleibt vorerst leer.
 
 ## Tests
 
@@ -82,7 +82,7 @@ Prompt und JSON-Schema von Entscheid 1: `src/main/resources/prompts/`.
 mvn verify
 ```
 
-44 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
+45 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
 
 ## Testset gegen echte Modelle (T1.2–T1.5, Latenz)
 
