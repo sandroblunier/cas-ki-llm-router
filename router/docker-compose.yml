@@ -1,23 +1,24 @@
 # Router-Service, Realisierungsschritt 1 (ohne Chatbot und Proxy).
 # Start:  cp .env.example .env  (Werte setzen)  &&  docker compose up --build
+#
+# Modelle, Timeouts und Schwelle stehen in config/application.properties
+# (wird nach /app/config gemountet). Hier nur, was sich im Container
+# unterscheidet: Schlüssel und die Adresse von Ollama.
 services:
   router:
     build: .
     image: llm-router:0.1.0
     ports:
       - "8080:8080"
+    volumes:
+      - ./config:/app/config:ro
     environment:
-      ROUTER_API_KEYS: ${ROUTER_API_KEYS:?ROUTER_API_KEYS setzen}
+      ROUTER_API_KEYS: ${ROUTER_API_KEYS:?ROUTER_API_KEYS in .env setzen}
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
-      # Ollama läuft auf dem Host bzw. der DGX Spark
+      # Im Container ist "localhost" der Container selbst; Ollama läuft auf dem Host
       ROUTER_DECISION_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      ROUTER_DECISION_MODEL: ${DECISION_MODEL:-kev}
       ROUTER_LOCAL_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      ROUTER_LOCAL_MODEL: ${LOCAL_MODEL:-gemma3:4b}
-      ROUTER_CLOUD_BASE_URL: ${CLOUD_URL:-https://ollama.com}
-      ROUTER_CLOUD_MODEL: ${CLOUD_MODEL:-gemma4:31b}
-      ROUTER_PRIVACY_THRESHOLD: ${PRIVACY_THRESHOLD:-0.95}
-      ROUTER_DECISION_TIMEOUT: ${DECISION_TIMEOUT:-15s}
+      ROUTER_CLOUD_BASE_URL: ${CLOUD_URL:-${OLLAMA_URL:-http://host.docker.internal:11434}}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped

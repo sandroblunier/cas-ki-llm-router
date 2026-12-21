@@ -19,13 +19,12 @@ Noch nicht enthalten: Normalisierung, Veto, Anhänge, Datenbank (Schritt 2); Kom
 
 - Java 25 und Maven 3.9 (oder nur Docker)
 - Ollama mit `kev` und `gemma3:4b` (`ollama pull gemma3:4b`)
-- API-Key für Ollama Cloud (https://ollama.com/settings/keys) für `gemma4:31b`
+- Ollama-Daemon bei ollama.com angemeldet (`ollama signin`), damit `gemma4:31b-cloud` lokal aufrufbar ist
 
 ## Lokal starten (Dev-Modus)
 
 ```bash
-export OLLAMA_API_KEY=...        # für das Cloud-Modell
-mvn quarkus:dev                  # API-Key im Dev-Modus: dev-key
+mvn quarkus:dev                  # X-API-Key im Dev-Modus: dev-key
 ```
 
 ```bash
@@ -41,7 +40,7 @@ Antwort (gekürzt):
   "status": "ANSWERED",
   "privacyLevel": "D0",
   "target": "CLOUD",
-  "model": "gemma4:31b",
+  "model": "gemma4:31b-cloud",
   "reasons": { "reason": "D0_CLOUD", "cloudProbability": 0.98, "piiTypes": [],
                "privacyProbabilities": { "D0": 0.98, "D1": 0.01, "D2": 0.005, "D3": 0.005 } },
   "answer": "…",
@@ -53,17 +52,25 @@ Antwort (gekürzt):
 
 ## Konfiguration
 
-Alle Werte stehen in `src/main/resources/application.properties` und lassen sich per Umgebungsvariable überschreiben (`router.local.model` → `ROUTER_LOCAL_MODEL`).
+Die Standardwerte stehen im JAR (`src/main/resources/application.properties`). Eigene Werte setzt du an zwei Orten, beide liest Quarkus beim Start aus dem Arbeitsverzeichnis `router/`:
+
+| Datei | Inhalt | Vorrang |
+|---|---|---|
+| `config/application.properties` | Modelle, Adressen, Timeouts, Schwelle (`router.local.model=gemma3:4b`) | überschreibt die Standardwerte |
+| `.env` (Vorlage `.env.example`, nicht eingecheckt) | Schlüssel: `ROUTER_API_KEYS`, optional `OLLAMA_API_KEY` | überschreibt beides |
+
+Umgebungsvariablen wirken wie `.env` (`router.local.model` → `ROUTER_LOCAL_MODEL`). Docker Compose mountet `config/` in den Container und liest `.env` ebenfalls.
 
 | Schlüssel | Standard |
 |---|---|
 | `router.decision.base-url` / `.model` / `.timeout` | `http://localhost:11434` / `kev` / `15s` |
 | `router.local.base-url` / `.model` / `.timeout` | `http://localhost:11434` / `gemma3:4b` / `120s` |
-| `router.cloud.base-url` / `.model` / `.timeout` / `.api-key` | `https://ollama.com` / `gemma4:31b` / `120s` / `$OLLAMA_API_KEY` |
+| `router.cloud.base-url` / `.model` / `.timeout` | `http://localhost:11434` / `gemma4:31b-cloud` / `120s` |
+| `router.cloud.api-key` | leer; nur für den direkten Weg über ollama.com |
 | `router.privacy.threshold` | `0.95` |
 | `router.security.api-keys` | `$ROUTER_API_KEYS` (Pflicht ausserhalb Dev/Test) |
 
-Soll das Cloud-Modell über einen lokal angemeldeten Ollama-Daemon laufen statt direkt über ollama.com: `ROUTER_CLOUD_BASE_URL=http://localhost:11434`, `ROUTER_CLOUD_MODEL=gemma4:31b-cloud`, kein API-Key.
+Das Cloud-Modell läuft standardmässig über den lokalen, bei ollama.com angemeldeten Ollama-Daemon; dafür braucht es keinen API-Key. Läuft der Router auf einem Host ohne angemeldeten Daemon, in `config/application.properties` `router.cloud.base-url=https://ollama.com` und `router.cloud.model=gemma4:31b` setzen und `OLLAMA_API_KEY` in `.env` eintragen.
 
 Prompt und JSON-Schema von Entscheid 1: `src/main/resources/prompts/`.
 
@@ -89,7 +96,7 @@ Ausgabe: Genauigkeit, Konfusionsmatrix, Cloud-Leaks, Latenz von Entscheid 1 (Med
 ## Docker
 
 ```bash
-cp .env.example .env               # ROUTER_API_KEYS und OLLAMA_API_KEY setzen
+cp .env.example .env               # ROUTER_API_KEYS setzen
 docker compose up --build
 ```
 
@@ -99,7 +106,7 @@ Multi-Arch-Image (T1.10):
 docker buildx build --platform linux/amd64,linux/arm64 -t llm-router:0.1.0 .
 ```
 
-Im Container zeigt `OLLAMA_URL` standardmässig auf `http://host.docker.internal:11434`. Auf der DGX Spark die Adresse des dortigen Ollama setzen.
+Im Container zeigen alle drei Modelladressen standardmässig auf `http://host.docker.internal:11434` (Ollama auf dem Host). Auf der DGX Spark `OLLAMA_URL` in `.env` auf das dortige Ollama setzen.
 
 ## Stack-Entscheid
 
