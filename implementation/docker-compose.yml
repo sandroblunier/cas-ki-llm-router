@@ -1,0 +1,30 @@
+# Router und Chatbot gemeinsam starten:
+#   docker compose up --build        (in implementation/)
+#
+# Vorher je eine .env anlegen: router/.env und chatbot/.env (Vorlagen: .env.example).
+# Chatbot: http://localhost:4200, Router: http://localhost:8080
+name: llm-router
+
+include:
+  # Unverändertes Compose des Routers, dazu die Einschränkung auf den eigenen Rechner
+  - path:
+      - router/docker-compose.yml
+      - docker-compose.router-local.yml
+
+services:
+  chatbot:
+    build: ./chatbot
+    image: llm-router-chatbot:0.1.0
+    ports:
+      # Nur vom eigenen Rechner erreichbar, weil der Proxy den API-Schlüssel für
+      # jeden setzt, der die Seite öffnet. Eine Anmeldung gibt es noch nicht.
+      - "${CHATBOT_BIND:-127.0.0.1}:${CHATBOT_PORT:-4200}:8080"
+    env_file: chatbot/.env
+    environment:
+      ROUTER_URL: http://router:8080
+    depends_on:
+      router:
+        condition: service_started
+        # nginx merkt sich die Adresse des Routers, darum mit ihm neu starten
+        restart: true
+    restart: unless-stopped

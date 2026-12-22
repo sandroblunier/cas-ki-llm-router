@@ -1,0 +1,72 @@
+@let r = response();
+<div class="summary">
+  <mat-icon [svgIcon]="icon()" />
+  <div class="route">
+    <strong>{{ text().route }}</strong>
+    <span class="model">{{ r.model }}</span>
+  </div>
+  <div
+    class="scale"
+    role="img"
+    [attr.aria-label]="
+      r.privacyLevel
+        ? 'Datenschutzstufe ' + r.privacyLevel + ', ' + levelNames[r.privacyLevel]
+        : 'Datenschutzstufe unbekannt'
+    "
+  >
+    @for (level of levels; track level) {
+      <span [class.active]="level === r.privacyLevel">{{ level }}</span>
+    }
+  </div>
+  <p>
+    {{ text().explanation }}
+    <span class="code">({{ r.reasons.reason }})</span>
+  </p>
+</div>
+
+<mat-expansion-panel class="mat-elevation-z0">
+  <mat-expansion-panel-header collapsedHeight="2.5rem" expandedHeight="2.5rem">
+    Einzelheiten
+  </mat-expansion-panel-header>
+  <ng-template matExpansionPanelContent>
+    @if (r.reasons.privacyProbabilities) {
+      <table>
+        <caption>
+          Wahrscheinlichkeit je Datenschutzstufe
+        </caption>
+        @for (level of levels; track level) {
+          @let p = probability(level);
+          <tr>
+            <th scope="row">{{ level }} {{ levelNames[level] }}</th>
+            <td class="bar">
+              <div [style.width.%]="(p ?? 0) * 100"></div>
+            </td>
+            <td class="number">{{ p === undefined ? '–' : percent(p) }}</td>
+          </tr>
+        }
+      </table>
+    }
+    <dl>
+      @if (r.reasons.detail) {
+        <dt>Meldung</dt>
+        <dd>{{ r.reasons.detail }}</dd>
+      }
+      @if (r.reasons.piiTypes?.length) {
+        <dt>Erkannte Daten</dt>
+        <dd>{{ r.reasons.piiTypes!.join(', ') }}</dd>
+      }
+      <dt>Prüfung</dt>
+      <dd>{{ duration(r.timings.decisionMs) }}</dd>
+      @if (r.timings.answerMs !== undefined) {
+        <dt>Antwort</dt>
+        <dd>{{ duration(r.timings.answerMs) }}</dd>
+      }
+      <dt>Gesamt</dt>
+      <dd>{{ duration(r.timings.totalMs) }}</dd>
+      <dt>Zielroute</dt>
+      <dd>{{ r.target }}</dd>
+      <dt>Anfrage-ID</dt>
+      <dd>{{ r.id }}</dd>
+    </dl>
+  </ng-template>
+</mat-expansion-panel>

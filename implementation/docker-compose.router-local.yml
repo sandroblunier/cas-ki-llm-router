@@ -1,0 +1,6 @@
+# Ergänzt router/docker-compose.yml im gemeinsamen Start: Der Router ist nur vom
+# eigenen Rechner erreichbar (z. B. für die Swagger UI), nicht aus dem Netzwerk.
+services:
+  router:
+    ports: !override
+      - "127.0.0.1:8080:8080"

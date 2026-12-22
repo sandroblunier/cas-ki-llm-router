@@ -1,0 +1,59 @@
+@use '@angular/material' as mat;
+@use '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+// Die Oberfläche bleibt neutral. Farbe tragen nur die Routen: Grün heisst lokal,
+// Blau heisst Cloud, Bernstein heisst Fallback oder Fehler.
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: 'Atkinson Hyperlegible Next Variable, system-ui, sans-serif',
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#24303a, #d3dde5),
+      on-primary: light-dark(#ffffff, #1a242c),
+      primary-container: light-dark(#d7dfe5, #3a4852),
+      on-primary-container: light-dark(#17212a, #e3ebf1),
+      surface: light-dark(#f7f9fa, #161b1f),
+      surface-container: light-dark(#ebeff2, #20272c),
+      surface-container-low: light-dark(#ffffff, #1b2125),
+      on-surface: light-dark(#17212a, #e4eaee),
+      on-surface-variant: light-dark(#4d5a65, #aab7c1),
+      outline: light-dark(#71808c, #8595a1),
+      outline-variant: light-dark(#cfd7dd, #38434b),
+    )
+  );
+
+  --route-local: light-dark(#17664a, #7fd3ae);
+  --route-local-bg: light-dark(#e2f2ea, #17352a);
+  --route-cloud: light-dark(#2456ab, #a5c5fb);
+  --route-cloud-bg: light-dark(#e3ecfb, #1a2f52);
+  --route-problem: light-dark(#8a4b00, #ffc37a);
+  --route-problem-bg: light-dark(#fdeed8, #40290c);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font:
+    400 1rem/1.55 'Atkinson Hyperlegible Next Variable',
+    system-ui,
+    sans-serif;
+}
+
+// Sonst sitzen die SVG-Symbole in Schaltflächen zu hoch
+.mat-icon svg {
+  display: block;
+}

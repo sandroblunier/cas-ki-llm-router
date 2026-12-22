@@ -1,0 +1,25 @@
+@let e = exchange();
+<div class="prompt">{{ e.prompt }}</div>
+
+@switch (e.state) {
+  @case ('pending') {
+    <app-waiting [dryRun]="e.dryRun" />
+  }
+  @case ('done') {
+    @if (e.response?.answer) {
+      <div class="answer" [innerHTML]="answerHtml()"></div>
+    }
+    <app-routing-info [response]="e.response!" />
+  }
+  @case ('failed') {
+    <p class="failure" role="alert">
+      <mat-icon svgIcon="warning" />
+      {{ e.error }}
+    </p>
+  }
+  @case ('cancelled') {
+    <p class="cancelled">
+      Abgebrochen. Der Router kann die Anfrage im Hintergrund noch zu Ende bearbeiten.
+    </p>
+  }
+}

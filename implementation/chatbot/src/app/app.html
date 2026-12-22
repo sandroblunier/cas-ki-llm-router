@@ -1,0 +1,33 @@
+<header>
+  <h1>LLM-Router</h1>
+  <button
+    matButton
+    type="button"
+    [disabled]="store.exchanges().length === 0"
+    (click)="store.clear()"
+  >
+    <mat-icon svgIcon="clear" />
+    Verlauf leeren
+  </button>
+</header>
+
+<main #scroller>
+  <div class="column" role="log" aria-label="Verlauf">
+    @for (exchange of store.exchanges(); track exchange.id) {
+      <app-exchange [exchange]="exchange" />
+    } @empty {
+      <section class="intro">
+        <h2>Stell eine Frage. Der Router entscheidet, welches Modell antwortet.</h2>
+        <p>
+          Er prüft zuerst, wie schützenswert der Text ist. Sicher unkritische Texte gehen an das
+          Cloud-Modell, alles andere beantwortet das lokale Modell. Unter jeder Antwort steht, wie
+          er entschieden hat.
+        </p>
+      </section>
+    }
+  </div>
+</main>
+
+<footer>
+  <app-composer class="column" />
+</footer>

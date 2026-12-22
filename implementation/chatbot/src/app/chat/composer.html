@@ -1,0 +1,36 @@
+<form (submit)="$event.preventDefault(); send()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Anfrage</mat-label>
+    <textarea
+      matInput
+      cdkTextareaAutosize
+      cdkAutosizeMinRows="2"
+      cdkAutosizeMaxRows="10"
+      aria-describedby="composer-hint"
+      [value]="text()"
+      (input)="text.set($any($event.target).value)"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+  </mat-form-field>
+
+  <div class="actions">
+    <mat-slide-toggle [checked]="dryRun()" (change)="dryRun.set($event.checked)">
+      Nur prüfen
+    </mat-slide-toggle>
+    @if (store.pending()) {
+      <button matButton="outlined" type="button" (click)="store.cancel()">
+        <mat-icon svgIcon="stop" />
+        Abbrechen
+      </button>
+    } @else {
+      <button matButton="filled" type="submit" [disabled]="!text().trim()">
+        <mat-icon svgIcon="send" />
+        {{ dryRun() ? 'Prüfen' : 'Senden' }}
+      </button>
+    }
+  </div>
+</form>
+<p id="composer-hint">
+  Jede Anfrage wird einzeln beurteilt, frühere Nachrichten kennt das Modell nicht. Verwende nur
+  erfundene Testdaten.
+</p>
