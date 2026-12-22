@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  * Bewusst ohne LLM-Framework: Der Router kontrolliert jeden Aufruf selbst
  * (Stack-Entscheid, siehe docs/stack-entscheid.md).
  */
-public class OllamaChatClient {
+public class OllamaChatClient implements AnswerModel {
 
     private final String name;
     private final ModelEndpoint endpoint;
@@ -41,6 +41,12 @@ public class OllamaChatClient {
         this.api = builder.build(OllamaApi.class);
     }
 
+    @Override
+    public String answer(String prompt) {
+        return chat(prompt);
+    }
+
+    @Override
     public String modelName() {
         return endpoint.model();
     }

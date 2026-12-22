@@ -5,7 +5,7 @@ import ch.caski.llmrouter.api.RouteResponse.Reasons;
 import ch.caski.llmrouter.api.RouteResponse.Status;
 import ch.caski.llmrouter.api.RouteResponse.Timings;
 import ch.caski.llmrouter.model.ModelCallException;
-import ch.caski.llmrouter.model.OllamaChatClient;
+import ch.caski.llmrouter.model.AnswerModel;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -34,11 +34,11 @@ public class RouterService {
 
     @Inject
     @Named("local")
-    OllamaChatClient localModel;
+    AnswerModel localModel;
 
     @Inject
     @Named("cloud")
-    OllamaChatClient cloudModel;
+    AnswerModel cloudModel;
 
     public RouteResponse route(String prompt, boolean dryRun) {
         String id = UUID.randomUUID().toString();
@@ -66,7 +66,7 @@ public class RouterService {
         String answer = null;
         if (target.isCloud()) {
             try {
-                answer = cloudModel.chat(prompt);
+                answer = cloudModel.answer(prompt);
             } catch (ModelCallException e) {
                 LOG.warnf("id=%s Cloud-Fehler, Weiterleitung an lokales Modell: %s", id, e.getMessage());
                 target = Target.LOCAL_COMPLEX;
@@ -76,7 +76,7 @@ public class RouterService {
         }
         if (answer == null) {
             try {
-                answer = localModel.chat(prompt);
+                answer = localModel.answer(prompt);
             } catch (ModelCallException e) {
                 LOG.errorf("id=%s Lokales Modell nicht verfügbar: %s", id, e.getMessage());
                 String combined = detail == null ? e.getMessage() : detail + "; " + e.getMessage();

@@ -23,6 +23,8 @@ Stand: 21.12.2026. Gilt ab Schritt 2 verbindlich (Realisierungsplan, Abschnitt 3
 | Weiterführend (Schritte 2–4) | Tika, POI, DB unabhängig vom Adapter | dito, dazu RAG/Tools, die hier nicht gebraucht werden | dito |
 | Wartbarkeit | Wenig Code, keine Framework-Upgrades | Schnelle Releasefolge (2.x), Breaking Changes möglich | zwei Konzepte |
 
+**Claude API (Stand 22.12.2026):** Das Cloud-Modell ist auf Claude Sonnet 5 umgestellt. Dafür gibt es einen zweiten Adapter hinter derselben Schnittstelle `AnswerModel`, der das offizielle Anthropic-Java-SDK (`com.anthropic:anthropic-java`) verwendet; die Auswahl erfolgt mit `router.cloud.provider`. Der Datenschutzentscheid bleibt unverändert im eigenen Code.
+
 **Wann LangChain4j nachziehen?** Falls später ein Cloud-Anbieter ohne Ollama-kompatible API (z. B. Anthropic oder OpenAI direkt, offener Punkt 7) dazukommt, kann für das Cloud-Modell ein zweiter Adapter ergänzt werden: entweder ebenfalls schlank per REST Client oder mit dem LangChain4j-`ChatModel` hinter derselben Schnittstelle. Der Datenschutzentscheid bleibt in jedem Fall im eigenen Code.
 
 ## Offen bis zum Abschluss von Schritt 1

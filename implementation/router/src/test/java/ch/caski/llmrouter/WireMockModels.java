@@ -20,16 +20,17 @@ public class WireMockModels implements QuarkusTestResourceLifecycleManager {
         server = new WireMockServer(wireMockConfig().dynamicPort());
         server.start();
         String base = server.baseUrl();
-        return Map.of(
-                "router.decision.base-url", base + "/decision",
-                "router.decision.model", "kev",
-                "router.decision.timeout", "1s",
-                "router.local.base-url", base + "/local",
-                "router.local.model", "gemma3:4b",
-                "router.cloud.base-url", base + "/cloud",
-                "router.cloud.model", "gemma4:31b",
-                "router.cloud.api-key", "cloud-secret",
-                "router.cloud.timeout", "2s");
+        return Map.ofEntries(
+                Map.entry("wiremock.url", base),
+                Map.entry("router.decision.base-url", base + "/decision"),
+                Map.entry("router.decision.model", "kev"),
+                Map.entry("router.decision.timeout", "1s"),
+                Map.entry("router.local.base-url", base + "/local"),
+                Map.entry("router.local.model", "gemma3:4b"),
+                Map.entry("router.cloud.base-url", base + "/cloud"),
+                Map.entry("router.cloud.model", "gemma4:31b"),
+                Map.entry("router.cloud.api-key", "cloud-secret"),
+                Map.entry("router.cloud.timeout", "2s"));
     }
 
     @Override

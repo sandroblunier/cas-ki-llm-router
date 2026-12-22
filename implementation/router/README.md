@@ -2,7 +2,7 @@
 
 Realisierungsschritt 1 (Durchstich ohne Chatbot) gemäss `../../doc/LLM-Router-Realisierungsplan.docx` und Design v2.
 
-Der Router nimmt eine Anfrage entgegen, lässt das Entscheidungsmodell kev nur die Datenschutzstufe D0–D3 bestimmen und leitet weiter. kev ist ein System-One-Modell: Es wird über `POST /v1/systemone` mit einer choice-Frage (Optionen D0–D3) aufgerufen und liefert die Wahrscheinlichkeit je Stufe. Die Antwortmodelle laufen über `POST /api/chat`.
+Der Router nimmt eine Anfrage entgegen, lässt das Entscheidungsmodell kev nur die Datenschutzstufe D0–D3 bestimmen und leitet weiter. kev ist ein System-One-Modell: Es wird über `POST /v1/systemone` mit einer choice-Frage (Optionen D0–D3) aufgerufen und liefert die Wahrscheinlichkeit je Stufe. Die Antwortmodelle laufen über `POST /api/chat` (Ollama); das Cloud-Modell wahlweise über die Claude API (`router.cloud.provider=anthropic`, offizielles Anthropic-Java-SDK).
 
 | Ergebnis von Entscheid 1 | Ziel | Grund |
 |---|---|---|
@@ -19,7 +19,7 @@ Noch nicht enthalten: Normalisierung, Veto, Anhänge, Datenbank (Schritt 2); Kom
 
 - Java 25 und Maven 3.9 (oder nur Docker)
 - Ollama mit System-One-Unterstützung (im Prototyp 0.40.6), `kev` und `gemma3:4b` (`ollama pull gemma3:4b`)
-- Ollama-Daemon bei ollama.com angemeldet (`ollama signin`), damit `gemma4:31b-cloud` lokal aufrufbar ist
+- API-Key für die Claude API (Cloud-Modell Claude Sonnet 5) als `CLOUD_API_KEY` in `.env`
 
 ## Lokal starten (Dev-Modus)
 
@@ -59,7 +59,7 @@ Die Standardwerte stehen im JAR (`src/main/resources/application.properties`). E
 | Datei | Inhalt | Vorrang |
 |---|---|---|
 | `config/application.properties` | Modelle, Adressen, Timeouts, Schwelle (`router.local.model=gemma3:4b`) | überschreibt die Standardwerte |
-| `.env` (Vorlage `.env.example`, nicht eingecheckt) | Schlüssel: `ROUTER_API_KEYS`, optional `OLLAMA_API_KEY` | überschreibt beides |
+| `.env` (Vorlage `.env.example`, nicht eingecheckt) | Schlüssel: `ROUTER_API_KEYS`, `CLOUD_API_KEY` | überschreibt beides |
 
 Umgebungsvariablen wirken wie `.env` (`router.local.model` → `ROUTER_LOCAL_MODEL`). Docker Compose mountet `config/` in den Container und liest `.env` ebenfalls.
 
@@ -67,12 +67,14 @@ Umgebungsvariablen wirken wie `.env` (`router.local.model` → `ROUTER_LOCAL_MOD
 |---|---|
 | `router.decision.base-url` / `.model` / `.timeout` | `http://localhost:11434` / `kev` / `15s` |
 | `router.local.base-url` / `.model` / `.timeout` | `http://localhost:11434` / `gemma3:4b` / `120s` |
-| `router.cloud.base-url` / `.model` / `.timeout` | `http://localhost:11434` / `gemma4:31b-cloud` / `120s` |
-| `router.cloud.api-key` | leer; nur für den direkten Weg über ollama.com |
+| `router.cloud.provider` | `ollama` oder `anthropic` (Standard im JAR: `ollama`; in `config/`: `anthropic`) |
+| `router.cloud.base-url` / `.model` / `.timeout` | JAR: `http://localhost:11434` / `gemma4:31b-cloud` / `120s`; `config/`: `https://api.anthropic.com` / `claude-sonnet-5` |
+| `router.cloud.api-key` | `$CLOUD_API_KEY` aus `.env` (Claude API oder Ollama Cloud) |
+| `router.cloud.max-tokens` | `16000` (nur Anthropic) |
 | `router.privacy.threshold` | `0.95` |
 | `router.security.api-keys` | `$ROUTER_API_KEYS` (Pflicht ausserhalb Dev/Test) |
 
-Das Cloud-Modell läuft standardmässig über den lokalen, bei ollama.com angemeldeten Ollama-Daemon; dafür braucht es keinen API-Key. Läuft der Router auf einem Host ohne angemeldeten Daemon, in `config/application.properties` `router.cloud.base-url=https://ollama.com` und `router.cloud.model=gemma4:31b` setzen und `OLLAMA_API_KEY` in `.env` eintragen.
+Das Cloud-Modell ist in `config/application.properties` auf Claude Sonnet 5 über die Claude API eingestellt; der Schlüssel steht als `CLOUD_API_KEY` in `.env` (API-Key aus der Claude Console). Schlägt der Aufruf fehl oder lehnt Claude ab (`stop_reason: refusal`), antwortet das lokale Modell (Grund `FEHLER`). Alternative ohne Schlüssel: `router.cloud.provider=ollama` mit `gemma4:31b-cloud` über den lokalen, bei ollama.com angemeldeten Ollama-Daemon.
 
 Die Frage von Entscheid 1 (Anweisung und Beschreibung der Stufen D0–D3) steht in `src/main/resources/prompts/privacy-decision.question.json`. Die Schwelle gilt für P(D0), nicht für die `confidence` von System One (Entropiemass, nicht kalibriert); diese wird nur als `privacyConfidence` ausgegeben. PII-Arten liefert die choice-Frage nicht, `piiTypes` bleibt vorerst leer.
 
@@ -82,7 +84,7 @@ Die Frage von Entscheid 1 (Anweisung und Beschreibung der Stufen D0–D3) steht 
 mvn verify
 ```
 
-45 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
+49 Tests: Routing-Policy, Validierung der kev-Ausgabe und die Testfälle T1.2 bis T1.8 mit WireMock (Cloud nie bei D1–D3 oder Fehlern, Cloud-Ausfall → lokal, lokaler Ausfall → 503), dazu Dry Run und X-API-Key.
 
 ## Testset gegen echte Modelle (T1.2–T1.5, Latenz)
 

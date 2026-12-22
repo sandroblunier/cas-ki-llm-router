@@ -19,11 +19,11 @@ services:
       - ./config:/app/config:ro
     environment:
       ROUTER_API_KEYS: ${ROUTER_API_KEYS:?ROUTER_API_KEYS in .env setzen}
+      CLOUD_API_KEY: ${CLOUD_API_KEY:-}
       OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
       # Im Container ist "localhost" der Container selbst; Ollama läuft auf dem Host
       ROUTER_DECISION_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       ROUTER_LOCAL_BASE_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
-      ROUTER_CLOUD_BASE_URL: ${CLOUD_URL:-${OLLAMA_URL:-http://host.docker.internal:11434}}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
