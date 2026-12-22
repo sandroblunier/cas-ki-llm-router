@@ -8,12 +8,13 @@ RUN npm ci --no-audit --no-fund
 COPY angular.json tsconfig.json tsconfig.app.json tsconfig.spec.json proxy.conf.mjs ./
 COPY public ./public
 COPY src ./src
-RUN npm run build
+RUN npm run build && chmod -R a+rX dist
 
-# nginx ohne Root-Rechte, Port 8080
+# nginx ohne Root-Rechte, Port 8080. Die Rechte sind ausdrücklich gesetzt, weil COPY
+# sonst jene vom Host übernimmt und nginx die Dateien evtl. nicht lesen darf.
 FROM nginxinc/nginx-unprivileged:stable-alpine
-COPY nginx/default.conf.template /etc/nginx/templates/
-COPY nginx/05-check-config.sh /docker-entrypoint.d/
+COPY --chmod=755 nginx/default.conf.template /etc/nginx/templates/
+COPY --chmod=755 nginx/05-check-config.sh /docker-entrypoint.d/
 COPY --from=build /src/dist/chatbot/browser /usr/share/nginx/html
 ENV ROUTER_URL=http://router:8080
 EXPOSE 8080
